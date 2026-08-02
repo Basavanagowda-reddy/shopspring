@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Register - ShopSpring</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 480px;
+        }
+        h2 { text-align: center; margin-bottom: 25px; color: #333; }
+        .row { display: flex; gap: 12px; }
+        .fg { margin-bottom: 16px; flex: 1; }
+        label { display: block; margin-bottom: 6px; color: #555; font-size: 14px; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input:focus { outline: none; border-color: #f59e0b; }
+        input.err-field { border-color: #e74c3c; }
+        .ferr { color: #e74c3c; font-size: 12px; margin-top: 3px; }
+        .err  { background: #ffe0e0; color: #c0392b; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; text-align: center; }
+        .suc  { background: #e0ffe0; color: #27ae60; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; text-align: center; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #f59e0b;
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background: #d97706; }
+        .lnk { text-align: center; margin-top: 15px; font-size: 14px; }
+        .lnk a { color: #f59e0b; font-weight: 700; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>&#x1F6D2; Create Account</h2>
+
+    <!-- Flash success message from redirect (e.g. after account created) -->
+    <div th:if="${successMsg}" class="suc" th:text="${successMsg}"></div>
+
+    <!--
+        IMPORTANT: th:object must wrap ALL th:field and #fields expressions.
+        th:object="${userDTO}" is on the <form> tag.
+        ${#fields.hasGlobalErrors()} MUST be INSIDE this form — not outside it.
+    -->
+    <form th:action="@{/register}" th:object="${userDTO}" method="post">
+
+        <!-- FIX: Global errors (e.g. "Email already registered") must be INSIDE th:object form -->
+        <div th:if="${#fields.hasGlobalErrors()}" class="err">
+            <span th:each="err : ${#fields.globalErrors()}" th:text="${err}"></span>
+        </div>
+
+        <!-- Email field error shown separately (set via result.rejectValue in controller) -->
+        <div th:if="${#fields.hasErrors('email')}" class="err">
+            <span th:errors="*{email}"></span>
+        </div>
+
+        <div class="row">
+            <div class="fg">
+                <label>First Name</label>
+                <input type="text" th:field="*{firstName}"
+                       th:class="${#fields.hasErrors('firstName')} ? 'err-field' : ''"
+                       placeholder="First name"/>
+                <div class="ferr" th:if="${#fields.hasErrors('firstName')}"
+                     th:errors="*{firstName}"></div>
+            </div>
+            <div class="fg">
+                <label>Last Name</label>
+                <input type="text" th:field="*{lastName}"
+                       th:class="${#fields.hasErrors('lastName')} ? 'err-field' : ''"
+                       placeholder="Last name"/>
+                <div class="ferr" th:if="${#fields.hasErrors('lastName')}"
+                     th:errors="*{lastName}"></div>
+            </div>
+        </div>
+
+        <div class="fg">
+            <label>Email</label>
+            <input type="email" th:field="*{email}"
+                   th:class="${#fields.hasErrors('email')} ? 'err-field' : ''"
+                   placeholder="your@email.com"/>
+        </div>
+
+        <div class="fg">
+            <label>Password</label>
+            <input type="password" th:field="*{password}"
+                   th:class="${#fields.hasErrors('password')} ? 'err-field' : ''"
+                   placeholder="Min 6 characters"/>
+            <div class="ferr" th:if="${#fields.hasErrors('password')}"
+                 th:errors="*{password}"></div>
+        </div>
+
+        <div class="fg">
+            <label>Phone <span style="font-weight:400;color:#999">(optional)</span></label>
+            <input type="text" th:field="*{phone}"
+                   th:class="${#fields.hasErrors('phone')} ? 'err-field' : ''"
+                   placeholder="10 digit number"/>
+            <div class="ferr" th:if="${#fields.hasErrors('phone')}"
+                 th:errors="*{phone}"></div>
+        </div>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <div class="lnk">
+        Already have an account? <a th:href="@{/login}">Login here</a>
+    </div>
+</div>
+
+</body>
+</html>

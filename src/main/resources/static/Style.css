@@ -1,0 +1,164 @@
+/* ============================================================
+   ShopSpring — Main Stylesheet
+   Works with Bootstrap 5 (loaded via CDN)
+   ============================================================ */
+
+/* ── CSS Variables ─────────────────────────────────────── */
+:root {
+  --primary:     #f59e0b;
+  --primary-dark:#d97706;
+  --dark:        #1a1a2e;
+  --radius:      12px;
+  --shadow:      0 8px 25px rgba(0,0,0,0.12);
+  --transition:  0.25s ease;
+}
+
+/* ── Base ──────────────────────────────────────────────── */
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f8f9fa;
+  color: #2d3748;
+}
+
+/* ── Navbar ────────────────────────────────────────────── */
+.navbar { box-shadow: 0 2px 12px rgba(0,0,0,0.2); }
+
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* ── Hero ──────────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding: 90px 0;
+  color: white;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+}
+
+/* ── Product Card ──────────────────────────────────────── */
+.product-card {
+  border: none !important;
+  border-radius: var(--radius) !important;
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow);
+}
+
+.product-card:hover .product-img {
+  transform: scale(1.05);
+}
+
+.product-img {
+  height: 200px;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+/* ── Buttons ───────────────────────────────────────────── */
+.btn-brand {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #000;
+  font-weight: 600;
+}
+
+.btn-brand:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+/* ── Forms ─────────────────────────────────────────────── */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 0.2rem rgba(245,158,11,0.25);
+}
+
+/* ── Pagination ────────────────────────────────────────── */
+.page-item.active .page-link {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #000;
+}
+.page-link { color: var(--primary); }
+
+/* ── Cart badge ────────────────────────────────────────── */
+.cart-count {
+  position: absolute;
+  top: -8px; right: -8px;
+  background: var(--primary);
+  color: #000;
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Order status badges ───────────────────────────────── */
+.badge-PENDING    { background: #fbbf24 !important; color: #000 !important; }
+.badge-CONFIRMED  { background: #3b82f6 !important; color: #fff !important; }
+.badge-SHIPPED    { background: #8b5cf6 !important; color: #fff !important; }
+.badge-DELIVERED  { background: #10b981 !important; color: #fff !important; }
+.badge-CANCELLED  { background: #ef4444 !important; color: #fff !important; }
+
+/* ── Toast notification ────────────────────────────────── */
+#toast-container {
+  position: fixed;
+  top: 80px; right: 20px;
+  z-index: 9999;
+}
+
+.toast-msg {
+  min-width: 250px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  box-shadow: var(--shadow);
+  animation: slideIn 0.3s ease;
+}
+
+.toast-success { background: #10b981; }
+.toast-error   { background: #ef4444; }
+.toast-info    { background: #3b82f6; }
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* ── Spinner overlay ───────────────────────────────────── */
+.spinner-overlay {
+  text-align: center;
+  padding: 60px 0;
+  color: #6c757d;
+}
+
+/* ── Admin table ───────────────────────────────────────── */
+.table-admin thead th {
+  background: #1a1a2e;
+  color: white;
+}
+
+/* ── Footer ────────────────────────────────────────────── */
+footer {
+  background: var(--dark) !important;
+}
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .hero { padding: 60px 0; }
+  .product-img { height: 160px !important; }
+}

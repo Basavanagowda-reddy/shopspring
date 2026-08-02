@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopSpring — Home</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- Navbar injected by utils.js -->
+<div id="navbar-placeholder"></div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <span class="badge bg-warning text-dark px-3 py-2 mb-3 fs-6">
+      Spring Boot + HTML/CSS/JS
+    </span>
+    <h1 class="fw-bold">Welcome to ShopSpring</h1>
+    <p class="lead text-white-50 mt-2">Your full-stack e-commerce practice store</p>
+    <a href="products.html" class="btn btn-warning btn-lg mt-3 px-5">
+      <i class="bi bi-grid-3x3-gap me-2"></i>Shop Now
+    </a>
+  </div>
+</section>
+
+<!-- Featured Products -->
+<div class="container my-5">
+  <h2 class="fw-bold mb-4">
+    <i class="bi bi-stars text-warning me-2"></i>Featured Products
+  </h2>
+  <div id="products-grid"
+       class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+    <!-- Filled by JavaScript -->
+  </div>
+</div>
+
+<!-- Footer -->
+<div id="footer-placeholder"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  // Runs when page loads
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderNavbar();
+    renderFooter();
+
+    const grid = document.getElementById('products-grid');
+    grid.innerHTML = '<div class="spinner-overlay col-12"><div class="spinner-border text-warning"></div></div>';
+
+    try {
+      const data = await getAllProducts(0, 8);
+      const products = data.content || data;
+      grid.innerHTML = products.map(productCardHTML).join('');
+    } catch (err) {
+      grid.innerHTML = `<div class="col-12 text-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Failed to load products. Make sure Spring Boot is running on port 8080.
+      </div>`;
+    }
+  });
+</script>
+</body>
+</html>

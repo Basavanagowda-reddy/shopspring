@@ -1,0 +1,12 @@
+{
+  "id": "shopspring-env-001",
+  "name": "ShopSpring Local",
+  "values": [
+    { "key": "baseUrl",    "value": "http://localhost:8080/api", "enabled": true },
+    { "key": "token",      "value": "",                          "enabled": true },
+    { "key": "adminToken", "value": "",                          "enabled": true },
+    { "key": "productId",  "value": "",                          "enabled": true },
+    { "key": "orderId",    "value": "",                          "enabled": true }
+  ],
+  "_postman_variable_scope": "environment"
+}

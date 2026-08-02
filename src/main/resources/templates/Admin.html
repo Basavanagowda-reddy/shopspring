@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — ShopSpring</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="css/style.css" rel="stylesheet"/>
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold mb-0">
+      <i class="bi bi-gear-fill text-warning me-2"></i>Admin: Products
+    </h2>
+    <button id="add-btn" class="btn btn-warning">
+      <i class="bi bi-plus-circle me-2"></i>Add Product
+    </button>
+  </div>
+
+  <div id="alert-area"></div>
+
+  <!-- Product Form (hidden by default) -->
+  <div id="form-card" class="card shadow-sm mb-4" style="display:none">
+    <div class="card-header bg-dark text-white d-flex justify-content-between">
+      <span id="form-title">Add New Product</span>
+      <button onclick="hideForm()" class="btn btn-sm btn-outline-light">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+    <div class="card-body">
+      <form id="product-form">
+        <input type="hidden" id="product-id"/>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Name *</label>
+            <input id="f-name" class="form-control" required
+                   placeholder="e.g. Wireless Headphones"/>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Price *</label>
+            <input id="f-price" type="number" step="0.01" min="0"
+                   class="form-control" required/>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Stock</label>
+            <input id="f-stock" type="number" min="0" value="0"
+                   class="form-control"/>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Category</label>
+            <select id="f-category" class="form-select">
+              <option value="">-- Select --</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Image URL</label>
+            <input id="f-image" type="url" class="form-control"
+                   placeholder="https://..."/>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea id="f-desc" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input id="f-active" type="checkbox" checked
+                     class="form-check-input" role="switch"/>
+              <label class="form-check-label" for="f-active">Active</label>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+          <button type="submit" id="submit-btn"
+                  class="btn btn-warning px-4">Save</button>
+          <button type="button" onclick="hideForm()"
+                  class="btn btn-outline-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div id="products-table"></div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  let allProducts = [];
+
+  async function loadProducts() {
+    const container = document.getElementById('products-table');
+    container.innerHTML = '<div class="spinner-overlay"><div class="spinner-border text-warning"></div></div>';
+    const data = await getAllProducts(0, 100);
+    allProducts = data.content || data;
+    renderTable();
+  }
+
+  function renderTable() {
+    const rows = allProducts.map(p => `
+      <tr>
+        <td class="text-muted">${p.id}</td>
+        <td class="fw-semibold">${p.name}</td>
+        <td><span class="badge bg-secondary">${p.categoryName || ''}</span></td>
+        <td class="text-success fw-bold">${formatPrice(p.price)}</td>
+        <td>${p.stockQuantity}</td>
+        <td><span class="badge bg-${p.active ? 'success' : 'danger'}">
+          ${p.active ? 'Yes' : 'No'}</span></td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary me-1"
+                  onclick="editProduct(${p.id})">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-danger"
+                  onclick="handleDelete(${p.id}, '${p.name.replace(/'/g,"\'")}')">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>`).join('');
+
+    document.getElementById('products-table').innerHTML = `
+      <div class="table-responsive">
+        <table class="table table-hover align-middle table-admin">
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Category</th>
+                <th>Price</th><th>Stock</th><th>Active</th><th>Actions</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function showForm(product = null) {
+    document.getElementById('form-card').style.display = 'block';
+    document.getElementById('form-title').textContent =
+      product ? 'Edit Product' : 'Add New Product';
+    document.getElementById('product-id').value  = product?.id || '';
+    document.getElementById('f-name').value       = product?.name || '';
+    document.getElementById('f-price').value      = product?.price || '';
+    document.getElementById('f-stock').value      = product?.stockQuantity || 0;
+    document.getElementById('f-image').value      = product?.imageUrl || '';
+    document.getElementById('f-desc').value       = product?.description || '';
+    document.getElementById('f-active').checked   = product?.active ?? true;
+    document.getElementById('f-category').value   = product?.categoryId || '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function hideForm() {
+    document.getElementById('form-card').style.display = 'none';
+  }
+
+  function editProduct(id) {
+    const p = allProducts.find(x => x.id === id);
+    if (p) showForm(p);
+  }
+
+  async function handleDelete(id, name) {
+    if (!confirm(`Delete "${name}"?`)) return;
+    try {
+      await deleteProduct(id);
+      showToast(`"${name}" deleted`, 'success');
+      loadProducts();
+    } catch (e) {
+      showToast('Delete failed', 'error');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    requireAdmin();
+    renderNavbar();
+    renderFooter();
+    loadProducts();
+
+    // Load categories for dropdown
+    const cats = await getAllCategories();
+    const sel = document.getElementById('f-category');
+    cats.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+
+    document.getElementById('add-btn').addEventListener('click', () => showForm());
+
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('product-id').value;
+      const btn = document.getElementById('submit-btn');
+      btn.textContent = 'Saving...';
+      btn.disabled = true;
+
+      const payload = {
+        name:          document.getElementById('f-name').value,
+        price:         parseFloat(document.getElementById('f-price').value),
+        stockQuantity: parseInt(document.getElementById('f-stock').value),
+        description:   document.getElementById('f-desc').value,
+        imageUrl:      document.getElementById('f-image').value,
+        categoryId:    document.getElementById('f-category').value || null,
+        active:        document.getElementById('f-active').checked,
+      };
+
+      try {
+        if (id) {
+          await updateProduct(id, payload);
+          showToast('Product updated!', 'success');
+        } else {
+          await createProduct(payload);
+          showToast('Product created!', 'success');
+        }
+        hideForm();
+        loadProducts();
+      } catch (err) {
+        showToast(err.message || 'Save failed', 'error');
+      } finally {
+        btn.textContent = 'Save';
+        btn.disabled = false;
+      }
+    });
+  });
+</script>
+</body>
+</html>

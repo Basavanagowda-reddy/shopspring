@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle} + ' - ShopSpring'">Product Form - ShopSpring</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <style>
+        .navbar { box-shadow:0 2px 12px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/"><i class="bi bi-bag-heart-fill text-warning me-1"></i>ShopSpring</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/products}">Products</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4" style="max-width:700px">
+
+    <!-- Breadcrumb -->
+    <nav class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/products}">Products</a></li>
+            <li class="breadcrumb-item active" th:text="${pageTitle}">Form</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0 fw-bold" th:text="${pageTitle}">Product Form</h5>
+        </div>
+        <div class="card-body">
+
+            <!-- Validation errors summary -->
+            <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+                <strong>Please fix the following errors:</strong>
+                <ul class="mb-0 mt-1">
+                    <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}"></li>
+                </ul>
+            </div>
+
+            <!--
+                For edit: POST /products/{id}/edit
+                For create: POST /products
+                th:action handles both based on whether productDTO.id is set
+            -->
+            <form th:action="${productDTO.id != null} ? @{/products/{id}/edit(id=${productDTO.id})} : @{/products}"
+                  th:object="${productDTO}" method="post">
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Product Name *</label>
+                        <input type="text" th:field="*{name}"
+                               th:class="${#fields.hasErrors('name')} ? 'form-control is-invalid' : 'form-control'"
+                               placeholder="e.g. Wireless Headphones"/>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                             th:errors="*{name}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select th:field="*{categoryId}" class="form-select">
+                            <option value="">-- Select Category --</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.name}">Category</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Price *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" min="0.01" th:field="*{price}"
+                                   th:class="${#fields.hasErrors('price')} ? 'form-control is-invalid' : 'form-control'"
+                                   placeholder="0.00"/>
+                        </div>
+                        <div class="text-danger small mt-1" th:if="${#fields.hasErrors('price')}"
+                             th:errors="*{price}"></div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Stock Quantity</label>
+                        <input type="number" min="0" th:field="*{stockQuantity}"
+                               class="form-control" placeholder="0"/>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Active</label>
+                        <div class="form-check form-switch mt-2">
+                            <input type="checkbox" th:field="*{active}"
+                                   class="form-check-input" role="switch"/>
+                            <label class="form-check-label">Visible to customers</label>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Image URL</label>
+                        <input type="url" th:field="*{imageUrl}"
+                               class="form-control" placeholder="https://example.com/image.jpg"/>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea th:field="*{description}" class="form-control" rows="3"
+                                  placeholder="Product description..."></textarea>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-warning px-4 fw-bold">
+                        <i class="bi bi-save me-1"></i>
+                        <span th:text="${productDTO.id != null} ? 'Update Product' : 'Create Product'">Save</span>
+                    </button>
+                    <a th:href="@{/products}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x me-1"></i>Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center py-4 mt-5">
+    <p class="mb-1 fw-bold"><i class="bi bi-bag-heart-fill text-warning me-1"></i>ShopSpring</p>
+    <p class="text-white-50 small mb-0">Built with Spring Boot + Thymeleaf</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

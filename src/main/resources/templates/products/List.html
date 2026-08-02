@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle} + ' - ShopSpring'">Products</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <style>
+        body { background: #f8f9fa; }
+        .navbar { box-shadow: 0 2px 12px rgba(0,0,0,0.2); }
+        .product-card { border:none !important; border-radius:12px !important; overflow:hidden; transition:transform 0.25s,box-shadow 0.25s; }
+        .product-card:hover { transform:translateY(-6px); box-shadow:0 8px 25px rgba(0,0,0,0.15) !important; }
+        .product-img { height:200px; object-fit:cover; transition:transform 0.4s; width:100%; }
+        .product-card:hover .product-img { transform:scale(1.05); }
+        .btn-add { background:#f59e0b; border:none; color:#000; font-weight:600; }
+        .btn-add:hover { background:#d97706; color:#000; }
+        .page-item.active .page-link { background:#f59e0b; border-color:#f59e0b; color:#000; }
+        .page-link { color:#f59e0b; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+            <i class="bi bi-bag-heart-fill text-warning me-1"></i>ShopSpring
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/products}">Products</a></li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <a th:href="@{/cart}" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-cart3 me-1"></i>Cart
+                </a>
+                <a th:href="@{/login}"    class="btn btn-outline-light btn-sm">Login</a>
+                <a th:href="@{/register}" class="btn btn-warning btn-sm">Register</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">
+            <i class="bi bi-grid-3x3-gap text-warning me-2"></i>
+            <span th:text="${pageTitle}">All Products</span>
+        </h2>
+        <a th:href="@{/cart}" class="btn btn-warning">
+            <i class="bi bi-cart3 me-1"></i>View Cart
+        </a>
+    </div>
+
+    <!-- Flash message -->
+    <div th:if="${successMsg}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${successMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${cartMsg}" class="alert alert-warning alert-dismissible fade show">
+        <i class="bi bi-cart-check me-2"></i><span th:text="${cartMsg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Search -->
+    <form th:action="@{/products}" method="get" class="d-flex gap-2 mb-4">
+        <input type="text" name="keyword" class="form-control"
+               th:value="${keyword}" placeholder="Search products..."/>
+        <button type="submit" class="btn btn-warning px-4"><i class="bi bi-search"></i></button>
+        <a th:if="${keyword != null}" th:href="@{/products}" class="btn btn-outline-secondary">
+            <i class="bi bi-x"></i> Clear
+        </a>
+    </form>
+
+    <!-- Search results -->
+    <div th:if="${keyword != null}">
+        <p class="text-muted mb-3">
+            Results for <strong th:text="${keyword}"></strong>
+            — <span th:text="${#lists.size(products)}">0</span> found
+        </p>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <div class="col" th:each="product : ${products}">
+                <div class="card h-100 shadow-sm product-card">
+                    <a th:href="@{/products/{id}(id=${product.id})}">
+                        <img th:src="${product.imageUrl != null} ? ${product.imageUrl} : 'https://via.placeholder.com/300x200?text=No+Image'"
+                             th:alt="${product.name}" class="card-img-top product-img"/>
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span th:if="${product.categoryName}" class="badge bg-secondary mb-2 align-self-start" th:text="${product.categoryName}"></span>
+                        <h6 class="fw-bold mb-1">
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="text-dark text-decoration-none" th:text="${product.name}"></a>
+                        </h6>
+                        <p class="text-success fw-bold fs-5 mt-auto mb-1" th:text="'₹' + ${#numbers.formatDecimal(product.price,1,2)}"></p>
+                        <small th:if="${product.stockQuantity > 0}" class="text-success mb-2">
+                            <i class="bi bi-check-circle me-1"></i>In Stock
+                        </small>
+                        <small th:if="${product.stockQuantity == 0}" class="text-danger mb-2">
+                            <i class="bi bi-x-circle me-1"></i>Out of Stock
+                        </small>
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline-dark btn-sm flex-grow-1">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                            <form th:action="@{/cart/add}" method="post" th:if="${product.stockQuantity > 0}">
+                                <input type="hidden" name="productId" th:value="${product.id}"/>
+                                <input type="hidden" name="qty" value="1"/>
+                                <button type="submit" class="btn btn-add btn-sm" title="Add to Cart">
+                                    <i class="bi bi-cart-plus"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 text-center py-5 text-muted" th:if="${#lists.isEmpty(products)}">
+                <i class="bi bi-search display-3"></i>
+                <p class="mt-3">No products found for "<span th:text="${keyword}"></span>"</p>
+                <a th:href="@{/products}" class="btn btn-warning mt-2">View All</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Normal grid -->
+    <div th:if="${keyword == null}">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <div class="col" th:each="product : ${productPage.content}">
+
+                <div class="card h-100 shadow-sm product-card">
+                    <a th:href="@{/products/{id}(id=${product.id})}">
+                        <img th:src="${product.imageUrl != null} ? ${product.imageUrl} : 'https://via.placeholder.com/300x200?text=No+Image'"
+                             th:alt="${product.name}" class="card-img-top product-img"/>
+                    </a>
+                    <div class="card-body d-flex flex-column">
+                        <span th:if="${product.categoryName}"
+                              class="badge bg-secondary mb-2 align-self-start"
+                              th:text="${product.categoryName}"></span>
+                        <h6 class="fw-bold mb-1">
+                            <a th:href="@{/products/{id}(id=${product.id})}"
+                               class="text-dark text-decoration-none"
+                               th:text="${product.name}"></a>
+                        </h6>
+                        <p class="text-muted small mb-2"
+                           th:text="${product.description != null and #strings.length(product.description) > 55}
+                                     ? ${#strings.substring(product.description,0,55)} + '...'
+                                     : ${product.description}"></p>
+                        <p class="text-success fw-bold fs-5 mt-auto mb-1"
+                           th:text="'₹' + ${#numbers.formatDecimal(product.price,1,2)}"></p>
+                        <small th:if="${product.stockQuantity > 0}" class="text-success mb-2">
+                            <i class="bi bi-check-circle me-1"></i>In Stock
+                            (<span th:text="${product.stockQuantity}"></span> left)
+                        </small>
+                        <small th:if="${product.stockQuantity == 0}" class="text-danger mb-2">
+                            <i class="bi bi-x-circle me-1"></i>Out of Stock
+                        </small>
+                        <div class="d-flex gap-2 mt-1">
+                            <a th:href="@{/products/{id}(id=${product.id})}"
+                               class="btn btn-outline-dark btn-sm flex-grow-1">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                            <!-- ADD TO CART button — POST /cart/add -->
+                            <form th:action="@{/cart/add}" method="post"
+                                  th:if="${product.stockQuantity > 0}">
+                                <input type="hidden" name="productId" th:value="${product.id}"/>
+                                <input type="hidden" name="qty" value="1"/>
+                                <button type="submit" class="btn btn-add btn-sm" title="Add to Cart">
+                                    <i class="bi bi-cart-plus"></i>
+                                </button>
+                            </form>
+                            <button class="btn btn-secondary btn-sm" disabled
+                                    th:if="${product.stockQuantity == 0}">
+                                <i class="bi bi-cart-x"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="col-12 text-center py-5 text-muted"
+                 th:if="${productPage == null or productPage.content.isEmpty()}">
+                <i class="bi bi-box-seam display-3"></i>
+                <p class="mt-3">No products available yet.</p>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav th:if="${totalPages > 1}" class="mt-5">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/products(page=${currentPage - 1})}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:href="@{/products(page=${i})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/products(page=${currentPage + 1})}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+            <p class="text-center text-muted small mt-2">
+                Page <span th:text="${currentPage + 1}"></span> of
+                <span th:text="${totalPages}"></span>
+            </p>
+        </nav>
+    </div>
+
+</div>
+
+<footer class="bg-dark text-white text-center py-4 mt-5">
+    <p class="mb-1 fw-bold"><i class="bi bi-bag-heart-fill text-warning me-1"></i>ShopSpring</p>
+    <p class="text-white-50 small mb-0">Built with Spring Boot + Thymeleaf</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

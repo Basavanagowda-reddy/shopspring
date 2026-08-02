@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout - ShopSpring</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <style>
+        body { background: #f0f2f5; }
+        .navbar { box-shadow: 0 2px 12px rgba(0,0,0,.2); }
+
+        /* Bill section */
+        .bill-box { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.10); overflow: hidden; }
+        .bill-header { background: #1a1a2e; color: white; padding: 20px 24px; }
+        .bill-item-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px dashed #e5e7eb; }
+        .bill-item-row:last-child { border-bottom: none; }
+        .grand-band { background: #f59e0b; padding: 16px 24px; }
+
+        /* Payment card */
+        .pay-card { background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.10); }
+
+        /* Payment method buttons */
+        .pay-method { border: 2px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all 0.2s; display:flex; align-items:center; gap:12px; }
+        .pay-method:hover { border-color: #f59e0b; background: #fffbeb; }
+        .pay-method.selected { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 0 0 3px rgba(245,158,11,0.2); }
+        .pay-method input[type=radio] { width:18px; height:18px; accent-color: #f59e0b; }
+        .pay-logo { width: 48px; height: 48px; object-fit: contain; border-radius: 8px; }
+
+        /* Razorpay style */
+        .razorpay-color { color: #528FF0; }
+        .phonepe-color  { color: #5f259f; }
+        .googlepay-color{ color: #4285F4; }
+        .paytm-color    { color: #00B9F1; }
+        .cod-color      { color: #16a34a; }
+
+        /* Pay button */
+        .btn-pay { background: linear-gradient(135deg,#16a34a,#15803d); border:none; color:white; font-weight:700; font-size:1.1rem; border-radius:12px; padding:14px; transition:all 0.2s; }
+        .btn-pay:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(22,163,74,0.4); color:white; }
+        .btn-pay:disabled { background: #9ca3af; transform:none; box-shadow:none; }
+
+        /* Secure badge */
+        .secure-badge { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 14px; }
+
+        /* Print styles */
+        @media print {
+            .no-print { display:none !important; }
+            body { background:white !important; }
+            .bill-box { box-shadow:none !important; border:1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top no-print">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><i class="bi bi-bag-heart-fill text-warning me-1"></i>ShopSpring</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/products}">Products</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/cart}">Cart</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Steps indicator -->
+<div class="bg-white border-bottom py-3 no-print">
+    <div class="container">
+        <div class="d-flex align-items-center gap-2 justify-content-center">
+            <span class="badge bg-secondary rounded-pill px-3 py-2">1. Cart</span>
+            <i class="bi bi-chevron-right text-muted"></i>
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold">2. Checkout</span>
+            <i class="bi bi-chevron-right text-muted"></i>
+            <span class="badge bg-light text-muted rounded-pill px-3 py-2">3. Payment Done</span>
+        </div>
+    </div>
+</div>
+
+<div class="container my-4">
+    <div class="row g-4">
+
+        <!-- ══════════════════════════════════════════
+             LEFT — BILL / INVOICE
+        ══════════════════════════════════════════ -->
+        <div class="col-lg-6">
+            <div class="bill-box">
+
+                <!-- Bill header -->
+                <div class="bill-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h4 class="fw-bold mb-1">
+                                <i class="bi bi-receipt me-2"></i>Invoice / Bill
+                            </h4>
+                            <small class="text-white-50">ShopSpring E-Commerce</small>
+                        </div>
+                        <div class="text-end">
+                            <div class="badge bg-warning text-dark px-3 py-2 fw-bold"
+                                 th:text="${orderRef}">SS-2024-0001</div>
+                            <div class="text-white-50 small mt-1" id="billDate"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items -->
+                <div class="p-4">
+                    <h6 class="fw-bold text-muted mb-3 text-uppercase small">Items Ordered</h6>
+
+                    <div th:each="item,iter : ${cartItems}" class="bill-item-row">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="badge bg-light text-dark fw-bold"
+                                  th:text="${iter.count}">1</span>
+                            <div>
+                                <div class="fw-semibold" th:text="${item['product'].name}"></div>
+                                <small class="text-muted"
+                                       th:text="${item['product'].categoryName} + ' · Qty: ' + ${item['quantity']}"></small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold text-success"
+                                 th:text="'₹' + ${#numbers.formatDecimal(item['subtotal'],1,2)}"></div>
+                            <small class="text-muted"
+                                   th:text="'₹' + ${#numbers.formatDecimal(item['product'].price,1,2)} + ' × ' + ${item['quantity']}"></small>
+                        </div>
+                    </div>
+
+                    <hr class="my-3"/>
+
+                    <!-- Totals -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span class="fw-semibold" th:text="'₹' + ${#numbers.formatDecimal(cartTotal,1,2)}"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">GST (18%)</span>
+                        <span class="fw-semibold" th:text="'₹' + ${#numbers.formatDecimal(gst,1,2)}"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Shipping</span>
+                        <span class="text-success fw-semibold" th:if="${shipping == 0}">FREE</span>
+                        <span class="fw-semibold" th:if="${shipping > 0}"
+                              th:text="'₹' + ${#numbers.formatDecimal(shipping,1,2)}"></span>
+                    </div>
+
+                </div>
+
+                <!-- Grand total band -->
+                <div class="grand-band d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold fs-5">Grand Total</div>
+                        <small>Incl. all taxes</small>
+                    </div>
+                    <div class="fw-bold display-6"
+                         th:text="'₹' + ${#numbers.formatDecimal(grandTotal,1,2)}"></div>
+                </div>
+
+                <!-- Print button -->
+                <div class="p-3 text-center no-print">
+                    <button onclick="window.print()" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-printer me-1"></i>Print / Save Bill
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             RIGHT — PAYMENT
+        ══════════════════════════════════════════ -->
+        <div class="col-lg-6 no-print">
+            <div class="pay-card p-4">
+
+                <h4 class="fw-bold mb-1"><i class="bi bi-credit-card me-2 text-warning"></i>Choose Payment</h4>
+                <p class="text-muted small mb-4">Select your preferred payment method</p>
+
+                <form th:action="@{/cart/payment}" method="post" id="paymentForm">
+
+                    <!-- Hidden fields -->
+                    <input type="hidden" name="grandTotal"
+                           th:value="${#numbers.formatDecimal(grandTotal,1,2)}"/>
+                    <input type="hidden" name="orderRef" th:value="${orderRef}"/>
+
+                    <!-- Payment methods -->
+                    <div class="d-flex flex-column gap-3 mb-4" id="paymentMethods">
+
+                        <!-- Razorpay -->
+                        <label class="pay-method" onclick="selectMethod(this)">
+                            <input type="radio" name="paymentMethod" value="RAZORPAY" required/>
+                            <div class="d-flex align-items-center justify-content-between w-100">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div style="width:48px;height:48px;background:#528FF0;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                                        <i class="bi bi-lightning-charge-fill text-white fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold razorpay-color">Razorpay</div>
+                                        <small class="text-muted">UPI · Cards · Net Banking · Wallets</small>
+                                    </div>
+                                </div>
+                                <span class="badge bg-success">Popular</span>
+                            </div>
+                        </label>
+
+                        <!-- PhonePe -->
+                        <label class="pay-method" onclick="selectMethod(this)">
+                            <input type="radio" name="paymentMethod" value="PHONEPE" required/>
+                            <div class="d-flex align-items-center justify-content-between w-100">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div style="width:48px;height:48px;background:#5f259f;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                                        <i class="bi bi-phone-fill text-white fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold phonepe-color">PhonePe</div>
+                                        <small class="text-muted">UPI · PhonePe Wallet</small>
+                                    </div>
+                                </div>
+                                <span class="badge bg-purple text-white" style="background:#5f259f!important">Fast</span>
+                            </div>
+                        </label>
+
+                        <!-- Google Pay -->
+                        <label class="pay-method" onclick="selectMethod(this)">
+                            <input type="radio" name="paymentMethod" value="GOOGLEPAY" required/>
+                            <div class="d-flex align-items-center justify-content-between w-100">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div style="width:48px;height:48px;background:#4285F4;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                                        <i class="bi bi-google text-white fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold googlepay-color">Google Pay</div>
+                                        <small class="text-muted">UPI · Google Wallet</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Paytm -->
+                        <label class="pay-method" onclick="selectMethod(this)">
+                            <input type="radio" name="paymentMethod" value="PAYTM" required/>
+                            <div class="d-flex align-items-center justify-content-between w-100">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div style="width:48px;height:48px;background:#00B9F1;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                                        <i class="bi bi-wallet2 text-white fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold paytm-color">Paytm</div>
+                                        <small class="text-muted">Paytm Wallet · UPI · Cards</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Cash on Delivery -->
+                        <label class="pay-method" onclick="selectMethod(this)">
+                            <input type="radio" name="paymentMethod" value="COD" required/>
+                            <div class="d-flex align-items-center justify-content-between w-100">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div style="width:48px;height:48px;background:#16a34a;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                                        <i class="bi bi-cash-stack text-white fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold cod-color">Cash on Delivery</div>
+                                        <small class="text-muted">Pay when you receive</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+
+                    </div>
+
+                    <!-- Delivery address -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-geo-alt me-1 text-warning"></i>Delivery Address
+                        </label>
+                        <textarea name="address" class="form-control" rows="3"
+                                  placeholder="Enter your full delivery address..."
+                                  required></textarea>
+                    </div>
+
+                    <!-- Secure info -->
+                    <div class="secure-badge mb-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-check text-success fs-5"></i>
+                            <div>
+                                <div class="fw-semibold small text-success">100% Secure Payment</div>
+                                <div class="text-muted" style="font-size:0.75rem">
+                                    256-bit SSL encrypted · Demo simulation only
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amount summary -->
+                    <div class="d-flex justify-content-between align-items-center bg-light rounded p-3 mb-4">
+                        <span class="fw-bold">Paying Now</span>
+                        <span class="fw-bold fs-4 text-success"
+                              th:text="'₹' + ${#numbers.formatDecimal(grandTotal,1,2)}"></span>
+                    </div>
+
+                    <!-- PAY button -->
+                    <button type="submit" class="btn btn-pay w-100" id="payBtn" disabled>
+                        <i class="bi bi-lock-fill me-2"></i>
+                        Pay ₹<span th:text="${#numbers.formatDecimal(grandTotal,1,2)}"></span> Securely
+                    </button>
+
+                    <p class="text-center text-muted small mt-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        This is a demo — no real money will be charged
+                    </p>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<footer class="bg-dark text-white text-center py-4 mt-5 no-print">
+    <p class="mb-1 fw-bold"><i class="bi bi-bag-heart-fill text-warning me-1"></i>ShopSpring</p>
+    <p class="text-white-50 small mb-0">Built with Spring Boot + Thymeleaf</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Set bill date
+    document.getElementById('billDate').textContent =
+        new Date().toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'});
+
+    // Highlight selected payment method and enable Pay button
+    function selectMethod(label) {
+        document.querySelectorAll('.pay-method').forEach(l => l.classList.remove('selected'));
+        label.classList.add('selected');
+        document.getElementById('payBtn').disabled = false;
+    }
+
+    // Show processing animation on submit
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+        const btn = document.getElementById('payBtn');
+        const method = document.querySelector('input[name=paymentMethod]:checked');
+        if (!method) { e.preventDefault(); return; }
+
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing Payment...';
+        btn.disabled = true;
+
+        // Simulate 2 second payment processing delay
+        setTimeout(() => { this.submit(); }, 1500);
+        e.preventDefault();
+        setTimeout(() => { this.submit(); }, 1500);
+    });
+</script>
+</body>
+</html>
